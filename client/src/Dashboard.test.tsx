@@ -96,6 +96,44 @@ test('linked accounts reauthorize and analytics keeps its existing browser actio
 	))
 })
 
+test.each([
+	[false, true],
+	[true, true],
+	[false, false],
+	[true, false],
+])('playlist history search with connected=%s and histories available=%s', async (connected, hasHistories) => {
+	const summaries = hasHistories
+		? [{ _id: 'report-test', dj_name: 'Test DJ', playlist_date: '2026-10-01' }]
+		: []
+	jest.mocked(fetchPlaylistSummaries).mockResolvedValue(summaries)
+	await renderDashboard()
+	if (connected) {
+		fireEvent.click(screen.getByRole('button', { name: 'Connect' }))
+		act(() => callbacks.get('start-bot-response')?.({ success: true, message: 'Connected' }))
+		expect(screen.getByRole('button', { name: 'Disconnect' })).toBeEnabled()
+	}
+	const search = screen.getByRole('button', { name: 'Search Your Play Histories' })
+	if (hasHistories) {
+		await waitFor(() => expect(search).toBeEnabled())
+		fireEvent.click(search)
+		await waitFor(() => expect(ipcRenderer.invoke).toHaveBeenCalledWith(
+			'open-playlist-summaries-in-browser',
+			expect.objectContaining({
+				playlistSummaries: summaries,
+				currentReportIndex: 0,
+				twitchChannelName: 'test_channel',
+			})
+		))
+	} else {
+		expect(search).toBeDisabled()
+		fireEvent.click(search)
+		expect(ipcRenderer.invoke).not.toHaveBeenCalledWith(
+			'open-playlist-summaries-in-browser',
+			expect.anything()
+		)
+	}
+})
+
 test('OBS masking keeps real editable values and Update submits all panels together', async () => {
 	await renderDashboard()
 	const password = screen.getByLabelText('OBS Websocket Password:')

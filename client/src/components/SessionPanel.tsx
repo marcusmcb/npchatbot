@@ -92,7 +92,7 @@ const SessionPanel: React.FC<SessionPanelProps> = (props) => {
 							console.error('Failed to open playlist summaries in browser:', e)
 						}
 					}}
-					disabled={!props.isReportReady || props.isBotConnected}
+					disabled={!props.isReportReady}
 				>
 					Search Your Play Histories
 				</button>

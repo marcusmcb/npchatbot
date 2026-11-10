@@ -36,13 +36,17 @@ afterEach(() => {
 })
 
 test.each([
-	[['Daft Punk'], "The most played artist in @TestDJ's streams for the past 30 days is Daft Punk."],
-	[['Daft Punk', 'Beastie Boys'], "The 2 most played artists in @TestDJ's streams for the past 30 days are Daft Punk and Beastie Boys."],
-	[['Daft Punk', 'Beastie Boys', 'Busta Rhymes'], "The 3 most played artists in @TestDJ's streams for the past 30 days are Daft Punk, Beastie Boys, and Busta Rhymes."],
-	[['A', 'B', 'C', 'D'], "The 4 most played artists in @TestDJ's streams for the past 30 days are A, B, C, and D."],
+	[['Daft Punk'], "The most played artist in @TestDJ's streams for the past 30 days is Daft Punk.", 'Daft Punk'],
+	[['Daft Punk', 'Beastie Boys'], "The 2 most played artists in @TestDJ's streams for the past 30 days are Daft Punk and Beastie Boys.", 'Daft Punk and Beastie Boys'],
+	[['Daft Punk', 'Beastie Boys', 'Busta Rhymes'], "The 3 most played artists in @TestDJ's streams for the past 30 days are Daft Punk, Beastie Boys, and Busta Rhymes.", 'Daft Punk, Beastie Boys, and Busta Rhymes'],
+	[['A', 'B', 'C', 'D'], "The 4 most played artists in @TestDJ's streams for the past 30 days are A, B, C, and D.", 'A, B, C,\nand D'],
 	[['Daft Punk', 'Beastie Boys', 'Missy Elliott', 'The Chemical Brothers', 'Busta Rhymes'],
-		"The 5 most played artists in @TestDJ's streams for the past 30 days are Daft Punk, Beastie Boys, Missy Elliott, The Chemical Brothers, and Busta Rhymes."],
-])('lists %j with accurate grammar using saved history without live data', async (names, message) => {
+		"The 5 most played artists in @TestDJ's streams for the past 30 days are Daft Punk, Beastie Boys, Missy Elliott, The Chemical Brothers, and Busta Rhymes.",
+		'Daft Punk, Beastie Boys, Missy Elliott,\nThe Chemical Brothers, and Busta Rhymes'],
+	[['Tame Impala', '50 Cent', 'Olivia Rodrigo feat. Chappell Roan vs. N2N, Avilo', 'Groove Armada', 'Mary J Blige'],
+		"The 5 most played artists in @TestDJ's streams for the past 30 days are Tame Impala, 50 Cent, Olivia Rodrigo feat. Chappell Roan vs. N2N, Avilo, Groove Armada, and Mary J Blige.",
+		'Tame Impala, 50 Cent, Olivia Rodrigo feat. Chappell Roan vs. N2N, Avilo,\nGroove Armada, and Mary J Blige'],
+])('lists %j with accurate grammar using saved history without live data', async (names, message, obsList) => {
 	getArtistPlayHistory.mockResolvedValue(history(names))
 	await run()
 	expect(getArtistPlayHistory).toHaveBeenCalledWith(config)
@@ -50,7 +54,9 @@ test.each([
 	expect(client.say).toHaveBeenCalledWith('#testdj', message)
 	expect(obs.call).toHaveBeenCalledWith('SetInputSettings', {
 		inputName: 'npchatbot-response',
-		inputSettings: { text: `${message.slice(0, message.indexOf(names[0])).trimEnd()}\n${names.join('\n')}` },
+		inputSettings: {
+			text: `${message.slice(0, message.indexOf(names[0])).trimEnd()}:\n\n${obsList}`,
+		},
 	})
 	expect(clearOBSResponse).toHaveBeenCalledWith(obs, 5)
 })

@@ -393,8 +393,11 @@ const handleArtists = async (
 		const introduction = names.length === 1
 			? `The most played artist in ${owner}'s streams for the past 30 days is`
 			: `The ${names.length} most played artists in ${owner}'s streams for the past 30 days are`
+		const obsArtistList = names.length > 3
+			? `${names.slice(0, 3).join(', ')},\n${names.length === 4 ? 'and ' : ''}${names.slice(3).join(', and ')}`
+			: artistList
 		message = `${introduction} ${artistList}.`
-		obsText = `${introduction}\n${names.join('\n')}`
+		obsText = `${introduction}:\n\n${obsArtistList}`
 	}
 	twitchClient.say(channel, message)
 	updateOBSWithText(obs, obsText, obsClearDisplayTime, config)

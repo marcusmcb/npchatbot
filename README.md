@@ -67,7 +67,10 @@ and snapshot deduplication rules as `!np artist`. Saved histories and the active
 stream (including the current song) contribute, but no active playlist is required.
 Artist display names use the spelling from their latest qualifying play. Database
 errors produce an error response rather than an empty list. When OBS responses
-are enabled, artist names appear on separate lines.
+are enabled, the introduction ends with a colon, followed by a blank line and
+the comma-separated artist list with "and" before the final artist. For four or
+five artists, an explicit line break after the third artist places the remaining
+artists on the next line. Artist credits containing commas remain intact.
 
 #### `!np rank`
 
@@ -189,6 +192,9 @@ When connected, the same button changes to "Disconnect". Click it when you've co
 ### Playlist Analytics
 
 Clicking "Search Your Play Histories" in Analytics Controls will open a new page in your default web browser that displays the npChatbot Playlist Summaries and Analytics sections.
+
+This control is available whenever playlist histories are ready, whether or not
+the chatbot is connected to Twitch.
 
 The top section will display a summary section for the playlist selected, beginning with the most recent.  You can select the summary for any previous stream from the dropdown or by using the navigation icons.  Clicking the red X to the right will prompt you to delete that summary from your play histories.
 

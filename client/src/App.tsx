@@ -309,7 +309,7 @@ const App = (): JSX.Element => {
 							form='credentials-form'
 							disabled={isBotConnected || !isTwitchAuthorized}
 						>
-							Update
+							Save
 						</button>
 					</>
 				)}

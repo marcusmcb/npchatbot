@@ -6,7 +6,7 @@ const TitleBar = ({ isBotConnected }: TitleBarProps): JSX.Element => (
 	<div className='titlebar'>
 		<div className='titlebar-brand'>
 			<div className='app-title'>npChatbot</div>
-			<div className='app-version'>version 1.1</div>
+			<div className='app-version'>version 2.0</div>
 		</div>
 		<div
 			className={`titlebar-status ${
