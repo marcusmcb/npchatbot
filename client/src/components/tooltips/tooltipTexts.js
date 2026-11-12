@@ -13,7 +13,7 @@ const tooltipTexts = {
 	obsWebsocketPassword:
 		'If your web socket connection is secured within OBS, please enter the password here (optional)',
 	obsResponseToggle:
-		'Enable this feature to show chat responses in OBS. Requires Twitch authorization and an OBS Websocket address.',
+		'Enable this feature to send and display chat responses in OBS. Requires Twitch authorization and an OBS Websocket address.',
 	spotifyPlaylistEnabled:
 		'With this feature enabled, a Spotify© playlist of your current set will be created each time you connect npChatbot to Twitch.',
 	continueLastPlaylist:
@@ -21,9 +21,9 @@ const tooltipTexts = {
 	autoIDEnabled:
 		'Enable this feature to automatically display the song currently playing in your chat as it updates.',
 	autoIDCleanupEnabled:
-		"With Auto ID enabled, this feature removes any text within brackets or parentheses from the current song's artist & title when displayed in your chat.",
+		"With Auto ID enabled, this clean-up feature removes any text within brackets or parentheses from the current song's artist & title when displayed in your chat.",
 	autoIDDelayEnabled:
-		'With Auto ID enabled, this waits the entered number of seconds before posting each newly detected song to Twitch chat.',
+		'With Auto ID enabled, npChatbot waits the entered number of seconds before posting each newly detected song to your Twitch chat.',
 	intervalMessageToggle:
 		'Enable this feature to send automatic interval messages to chat while connected.',
 }
