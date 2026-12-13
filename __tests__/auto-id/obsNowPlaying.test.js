@@ -31,7 +31,7 @@ describe('OBS now playing display', () => {
 		expect(obs.call).toHaveBeenCalledTimes(1)
 		expect(obs.call).toHaveBeenCalledWith('SetInputSettings', {
 			inputName: 'obs-now-playing-enabled',
-			inputSettings: { text: 'Now playing: Artist - Title' },
+			inputSettings: { text: 'Now Playing:\n\nArtist -\nTitle' },
 		})
 		await display.stop()
 		expect(obs.call).toHaveBeenLastCalledWith('SetInputSettings', {
@@ -50,7 +50,7 @@ describe('OBS now playing display', () => {
 		expect(obs.connect).toHaveBeenCalledWith('ws://localhost:4455', '')
 		expect(obs.call).toHaveBeenLastCalledWith('SetInputSettings', {
 			inputName: 'obs-now-playing-enabled',
-			inputSettings: { text: 'Now playing: Artist - Second' },
+			inputSettings: { text: 'Now Playing:\n\nArtist -\nSecond' },
 		})
 		await display.stop()
 	})
@@ -70,7 +70,18 @@ describe('OBS now playing display', () => {
 		display.update('Artist - Second')
 		await jest.advanceTimersByTimeAsync(0)
 		expect(obs.call.mock.calls.map((call) => call[1].inputSettings.text)).toEqual([
-			'Now playing: Artist - First', '', 'Now playing: Artist - Second',
+			'Now Playing:\n\nArtist -\nFirst', '', 'Now Playing:\n\nArtist -\nSecond',
+		])
+		await display.stop()
+	})
+
+	test('preserves additional separators or a title without an artist separator', async () => {
+		display.update('Artist - Title - Remix')
+		display.update('Unknown title')
+		await jest.advanceTimersByTimeAsync(0)
+		expect(obs.call.mock.calls.map((call) => call[1].inputSettings.text)).toEqual([
+			'Now Playing:\n\nArtist -\nTitle - Remix',
+			'Now Playing:\n\nUnknown title',
 		])
 		await display.stop()
 	})

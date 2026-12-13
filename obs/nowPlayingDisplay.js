@@ -72,7 +72,7 @@ const createNowPlayingDisplay = (obs, config, wss) => {
 		})
 	}
 
-	const update = (song) => updateText(`Now playing: ${song}`)
+	const update = (song) => updateText(`Now Playing:\n\n${song.replace(' - ', ' -\n')}`)
 	const clear = () => updateText('')
 
 	const stop = async () => {
