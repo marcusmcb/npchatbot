@@ -12,6 +12,8 @@ export type UserContextType = {
 	setIsSpotifyEnabled: (v: boolean) => void
 	isAutoIDEnabled: boolean
 	setIsAutoIDEnabled: (v: boolean) => void
+	isObsNowPlayingEnabled: boolean
+	setIsObsNowPlayingEnabled: (v: boolean) => void
 	isAutoIDCleanupEnabled: boolean
 	setIsAutoIDCleanupEnabled: (v: boolean) => void
 	isAutoIDDelayEnabled: boolean
@@ -53,6 +55,7 @@ export type UserContextType = {
 		isSpotifyEnabled: boolean
 		continueLastPlaylist: boolean
 		isAutoIDEnabled: boolean
+		isObsNowPlayingEnabled: boolean
 		isAutoIDCleanupEnabled: boolean
 		isAutoIDDelayEnabled: boolean
 		autoIDDelaySeconds: string
@@ -65,6 +68,7 @@ export type UserContextType = {
 		isReportEnabled: boolean
 		isSpotifyEnabled: boolean
 		isAutoIDEnabled: boolean
+		isObsNowPlayingEnabled: boolean
 		isAutoIDCleanupEnabled: boolean
 		isAutoIDDelayEnabled: boolean
 		continueLastPlaylist: boolean
@@ -81,6 +85,7 @@ export type UserContextType = {
 			isReportEnabled: boolean
 			isSpotifyEnabled: boolean
 			isAutoIDEnabled: boolean
+			isObsNowPlayingEnabled: boolean
 			isAutoIDCleanupEnabled: boolean
 			isAutoIDDelayEnabled: boolean
 			continueLastPlaylist: boolean

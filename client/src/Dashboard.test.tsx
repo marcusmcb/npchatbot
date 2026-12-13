@@ -71,7 +71,7 @@ test('groups every control under the SVG sections and shows the welcome message'
 	expect(within(screen.getByRole('region', { name: 'OBS' })).getByLabelText('OBS Websocket Address:')).toHaveValue('localhost:4455')
 
 	const preferences = screen.getByRole('region', { name: 'Chatbot Preferences' })
-	expect(within(preferences).getAllByRole('checkbox')).toHaveLength(4)
+	expect(within(preferences).getAllByRole('checkbox')).toHaveLength(5)
 	expect(within(preferences).queryByLabelText('Auto ID Delay')).not.toBeInTheDocument()
 	const session = screen.getByRole('region', { name: 'Session' })
 	expect(within(session).getAllByRole('checkbox')).toHaveLength(3)
@@ -81,6 +81,65 @@ test('groups every control under the SVG sections and shows the welcome message'
 
 	expect(within(screen.getByRole('region', { name: 'Chatbot Controls' })).getAllByRole('button')).toHaveLength(2)
 	expect(within(screen.getByRole('region', { name: 'Playlist Analytics' })).getByRole('button', { name: 'Search Your Play Histories' })).toBeInTheDocument()
+})
+
+test('OBS now playing is independent of chat and enables shared cleanup and delay', async () => {
+	await renderDashboard()
+	const chat = screen.getByLabelText('Enable Auto ID')
+	const obs = screen.getByLabelText('OBS', { selector: 'input' })
+	const cleanup = screen.getByLabelText('Enable Auto ID Cleanup')
+	const delay = screen.getByLabelText('Auto ID Delay')
+	fireEvent.click(chat)
+	expect(cleanup).toBeDisabled()
+	expect(delay).toBeDisabled()
+	expect(obs).toBeEnabled()
+	fireEvent.click(obs)
+	expect(chat).not.toBeChecked()
+	expect(cleanup).toBeEnabled()
+	expect(delay).toBeEnabled()
+	fireEvent.click(cleanup)
+	fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+	expect(ipcRenderer.send).toHaveBeenCalledWith('submit-user-data', expect.objectContaining({
+		isAutoIDEnabled: false,
+		isObsNowPlayingEnabled: true,
+		isAutoIDCleanupEnabled: true,
+	}))
+})
+
+test('OBS now playing requires saved connection details', async () => {
+	ipcRenderer.invoke.mockImplementation(async (channel: string) =>
+		channel === 'get-user-data'
+			? { data: { ...userData, obsWebsocketAddress: '', obsWebsocketPassword: '' } }
+			: { success: true }
+	)
+	await renderDashboard()
+	const obs = screen.getByLabelText('OBS', { selector: 'input' })
+	expect(obs).toBeDisabled()
+	fireEvent.change(screen.getByLabelText('OBS Websocket Address:'), { target: { value: 'localhost:4455' } })
+	expect(obs).toBeDisabled()
+	fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+	act(() => callbacks.get('userDataResponse')?.({
+		success: true,
+		data: { ...userData, obsWebsocketAddress: 'localhost:4455', obsWebsocketPassword: '', isObsNowPlayingEnabled: false },
+	}))
+	await waitFor(() => expect(obs).toBeEnabled())
+})
+
+test('restores and passes the saved OBS-only preference when connecting', async () => {
+	ipcRenderer.invoke.mockImplementation(async (channel: string) =>
+		channel === 'get-user-data'
+			? { data: { ...userData, isAutoIDEnabled: false, isObsNowPlayingEnabled: true } }
+			: { success: true }
+	)
+	await renderDashboard()
+	expect(screen.getByLabelText('OBS', { selector: 'input' })).toBeChecked()
+	expect(screen.getByLabelText('Enable Auto ID')).not.toBeChecked()
+	fireEvent.change(screen.getByLabelText('OBS Websocket Address:'), { target: { value: 'unsaved:4455' } })
+	fireEvent.click(screen.getByRole('button', { name: 'Connect' }))
+	expect(ipcRenderer.send).toHaveBeenCalledWith('start-bot-script', expect.objectContaining({
+		isObsNowPlayingEnabled: true,
+		obsWebsocketAddress: 'localhost:4455',
+	}))
 })
 
 test('linked accounts reauthorize and analytics keeps its existing browser action', async () => {
@@ -134,7 +193,7 @@ test.each([
 	}
 })
 
-test('OBS masking keeps real editable values and Update submits all panels together', async () => {
+test('OBS masking keeps real editable values and Save submits all panels together', async () => {
 	await renderDashboard()
 	const password = screen.getByLabelText('OBS Websocket Password:')
 	expect(password).toHaveAttribute('type', 'password')
@@ -145,7 +204,7 @@ test('OBS masking keeps real editable values and Update submits all panels toget
 	fireEvent.click(screen.getByLabelText('Enable Interval Messages'))
 	fireEvent.change(screen.getByLabelText('Duration (in minutes):'), { target: { value: '20' } })
 	fireEvent.change(screen.getByLabelText('Duration (in seconds):'), { target: { value: '7' } })
-	fireEvent.click(screen.getByRole('button', { name: 'Update' }))
+	fireEvent.click(screen.getByRole('button', { name: 'Save' }))
 	expect(ipcRenderer.send).toHaveBeenCalledWith('submit-user-data', expect.objectContaining({
 		twitchChannelName: 'changed_channel',
 		obsWebsocketPassword: 'changed-password',
@@ -161,7 +220,7 @@ test('Connect changes to Disconnect and connected settings remain locked', async
 	act(() => callbacks.get('start-bot-response')?.({ success: true, message: 'Connected' }))
 	expect(screen.queryByRole('button', { name: 'Connect' })).not.toBeInTheDocument()
 	expect(screen.getByLabelText('Twitch© Channel Name:')).toBeDisabled()
-	expect(screen.getByRole('button', { name: 'Update' })).toBeDisabled()
+	expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
 	expect(screen.getByRole('button', { name: 'Authorize Twitch: Linked' })).toBeDisabled()
 	expect(screen.getByLabelText('Auto ID Delay')).toBeDisabled()
 	fireEvent.click(screen.getByRole('button', { name: 'Disconnect' }))

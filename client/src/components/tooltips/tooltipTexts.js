@@ -20,10 +20,12 @@ const tooltipTexts = {
 		'If you need to disconnect and reconnect npChatbot to Twitch© during your stream, enabling this feature will continue adding songs to the last Spotify© playlist created instead of creating a new one.',
 	autoIDEnabled:
 		'Enable this feature to automatically display the song currently playing in your chat as it updates.',
+	obsNowPlayingEnabled:
+		'Display the current song in the OBS text source named obs-now-playing-enabled. Save your OBS connection details first. This works independently of chat Auto ID.',
 	autoIDCleanupEnabled:
-		"With Auto ID enabled, this clean-up feature removes any text within brackets or parentheses from the current song's artist & title when displayed in your chat.",
+		"Remove text within brackets or parentheses from the current song's artist and title in enabled chat and OBS displays.",
 	autoIDDelayEnabled:
-		'With Auto ID enabled, npChatbot waits the entered number of seconds before posting each newly detected song to your Twitch chat.',
+		'Wait the entered number of seconds before updating enabled chat and OBS displays for each newly detected song.',
 	intervalMessageToggle:
 		'Enable this feature to send automatic interval messages to chat while connected.',
 }

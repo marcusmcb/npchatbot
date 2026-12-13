@@ -11,6 +11,7 @@ const handleSubmit = async (
 	isObsResponseEnabled: boolean,
 	isSpotifyEnabled: boolean,
 	isAutoIDEnabled: boolean,
+	isObsNowPlayingEnabled: boolean,
 	isAutoIDCleanupEnabled: boolean,
 	isAutoIDDelayEnabled: boolean,
 	autoIDDelaySeconds: number,
@@ -32,6 +33,10 @@ const handleSubmit = async (
 		}, 3000)
 		return
 	}
+	if (isObsNowPlayingEnabled && !formData.obsWebsocketAddress.trim()) {
+		setError('Enter an OBS Websocket address or disable OBS now playing before saving.')
+		return
+	}
 	addMessageToQueue('Updating...')
 	if (isIntervalEnabled && formData.intervalMessageDuration === '') {
 		formData.intervalMessageDuration = '15'
@@ -46,6 +51,7 @@ const handleSubmit = async (
 		isIntervalEnabled,
 		isSpotifyEnabled,
 		isAutoIDEnabled,
+		isObsNowPlayingEnabled,
 		isAutoIDCleanupEnabled,
 		isAutoIDDelayEnabled,
 		autoIDDelaySeconds,
@@ -75,6 +81,7 @@ const handleSubmit = async (
 					isReportEnabled: !!response.data.isReportEnabled,
 					isSpotifyEnabled: !!response.data.isSpotifyEnabled,
 					isAutoIDEnabled: !!response.data.isAutoIDEnabled,
+					isObsNowPlayingEnabled: !!response.data.isObsNowPlayingEnabled,
 					isAutoIDCleanupEnabled: !!response.data.isAutoIDCleanupEnabled,
 					isAutoIDDelayEnabled: !!response.data.isAutoIDDelayEnabled,
 					autoIDDelaySeconds: Number(

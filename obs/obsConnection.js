@@ -2,15 +2,14 @@
 const OBSWebSocket = require('obs-websocket-js').default
 
 const connectToOBS = async (config) => {
-	if (config.isObsResponseEnabled === true) {
+	if (config.isObsResponseEnabled === true || config.isObsNowPlayingEnabled === true) {
 		const obsWebsocketAddress = 'ws://' + config.obsWebsocketAddress
 		console.log('OBS ADDY: ', obsWebsocketAddress)
 		try {
 			await obs.connect(obsWebsocketAddress, config.obsWebsocketPassword)			
 		} catch (error) {
-			// add error message to response and return it
 			console.error('Failed to connect to OBS:', error)
-			return
+			throw error
 		}
 	} else {
 		return

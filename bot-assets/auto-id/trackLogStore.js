@@ -25,10 +25,11 @@ const reset = () => {
 // sessions started mid-set still have historical tracks represented.
 // Existing lengths are only approximate (derived from Serato "ago" data);
 // the currently playing track length is set to null to allow live tracking.
-const seedFromLiveReport = async (url, isAutoIDCleanupEnabled) => {
+const seedFromLiveReport = async (url, isAutoIDCleanupEnabled, isCurrentRun = () => true) => {
 	if (tracklog.length > 0) return // prevent duplicate seeding
 	try {
 		const reportData = await createLiveReport(url)
+		if (!isCurrentRun()) return
 		const scrapedLog = reportData?.track_log
 		if (!Array.isArray(scrapedLog) || scrapedLog.length === 0) return
 

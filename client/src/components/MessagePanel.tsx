@@ -31,6 +31,8 @@ const MessagePanel: React.FC<MessagePanelProps> = ({
 				return tooltipTexts.spotifyPlaylistEnabled
 			case 'autoIDEnabled':
 				return tooltipTexts.autoIDEnabled
+			case 'obsNowPlayingEnabled':
+				return tooltipTexts.obsNowPlayingEnabled
 			case 'autoIDCleanupEnabled':
 				return tooltipTexts.autoIDCleanupEnabled
 			case 'autoIDDelayEnabled':

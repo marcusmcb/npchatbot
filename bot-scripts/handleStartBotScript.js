@@ -72,7 +72,7 @@ const handleStartBotScript = async (event, arg, botProcess) => {
 	}
 
 	// validate local OBS connection if OBS responses are enabled
-	if (arg.isObsResponseEnabled === true) {
+	if (arg.isObsResponseEnabled === true || arg.isObsNowPlayingEnabled === true) {
 		try {
 			await obs.connect(
 				'ws://' + arg.obsWebsocketAddress,

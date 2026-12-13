@@ -6,6 +6,7 @@ const {
 	returnTwitchRefreshTokenConfig,
 } = require('./auth/twitch/twitchAccessTokenConfig')
 const { obs, connectToOBS } = require('./obs/obsConnection')
+const createNowPlayingDisplay = require('./obs/nowPlayingDisplay')
 const logToFile = require('./scripts/logger')
 
 // command config and command methods
@@ -53,17 +54,40 @@ const initializeBot = async (config) => {
 
 	const twitchClient = new tmi.Client(refreshTokenConfig)
 
+	const usesOBS = config.isObsResponseEnabled === true || config.isObsNowPlayingEnabled === true
+	if (usesOBS) {
+		await connectToOBS(config)
+	}
+	const nowPlayingDisplay = config.isObsNowPlayingEnabled === true
+		? createNowPlayingDisplay(obs, config, wss)
+		: null
+	let stopPromise
+	const stopOutputs = () => {
+		if (!stopPromise) {
+			endTrackCurrentSongPlaying()
+			stopPromise = (async () => {
+				if (nowPlayingDisplay) await nowPlayingDisplay.stop()
+				if (usesOBS) {
+					try {
+						await obs.disconnect()
+					} catch (error) {
+						console.error('Failed to disconnect from OBS:', error)
+					}
+				}
+			})()
+		}
+		return stopPromise
+	}
+	twitchClient.stopOutputs = stopOutputs
+
 	try {
 		twitchClient.connect()
 	} catch (error) {
+		await stopOutputs()
 		logToFile(`TWITCH CONNECTION ERROR: ${error}`)
 		logToFile('*******************************')
 		console.error('TWITCH CONNECTION ERROR: ', error)
-		return error
-	}
-
-	if (config.isObsResponseEnabled === true) {
-		await connectToOBS(config)
+		throw error
 	}
 
 	autoCommandsConfig(twitchClient, obs, config)
@@ -71,12 +95,14 @@ const initializeBot = async (config) => {
 	twitchClient.on('connected', (channel, tags, message, self) => {
 		console.log('Twitch connection successful')
 		console.log('---------------------------------')
-		if (config.isSpotifyEnabled || config.isAutoIDEnabled === true) {
+		if (config.isSpotifyEnabled || config.isAutoIDEnabled === true || config.isObsNowPlayingEnabled === true) {
 			console.log('Config: ')
 			console.log('Spotify Enabled: ', config.isSpotifyEnabled)
 			console.log('Auto Id Enabled: ', config.isAutoIDEnabled)
 			console.log('Cleanup Enabled: ', config.isAutoIDCleanupEnabled)
-			trackCurrentSongPlaying(config, url, twitchClient, wss)
+			trackCurrentSongPlaying(config, url, twitchClient, wss, nowPlayingDisplay).catch((error) => {
+				console.error('Failed to track the current song:', error)
+			})
 		}
 	})
 
@@ -87,6 +113,7 @@ const initializeBot = async (config) => {
 		console.log('Twitch client has been disconnected')
 		console.log('---------------------------------')
 		endTrackCurrentSongPlaying()
+		if (nowPlayingDisplay) nowPlayingDisplay.clear()
 	})
 
 	twitchClient.on('message', (channel, tags, message, self) => {

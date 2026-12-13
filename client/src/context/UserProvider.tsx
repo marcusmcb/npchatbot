@@ -10,6 +10,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({
 	const [isReportEnabled, setIsReportEnabled] = useState(false)
 	const [isSpotifyEnabled, setIsSpotifyEnabled] = useState(false)
 	const [isAutoIDEnabled, setIsAutoIDEnabled] = useState(false)
+	const [isObsNowPlayingEnabled, setIsObsNowPlayingEnabled] = useState(false)
 	const [isAutoIDCleanupEnabled, setIsAutoIDCleanupEnabled] = useState(false)
 	const [isAutoIDDelayEnabled, setIsAutoIDDelayEnabled] = useState(false)
 	const [continueLastPlaylist, setContinueLastPlaylist] = useState(false)
@@ -41,6 +42,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({
 		isSpotifyEnabled: false,
 		continueLastPlaylist: false,
 		isAutoIDEnabled: false,
+		isObsNowPlayingEnabled: false,
 		isAutoIDCleanupEnabled: false,
 		isAutoIDDelayEnabled: false,
 		autoIDDelaySeconds: '',
@@ -53,6 +55,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({
 		isReportEnabled,
 		isSpotifyEnabled,
 		isAutoIDEnabled,
+		isObsNowPlayingEnabled,
 		isAutoIDCleanupEnabled,
 		isAutoIDDelayEnabled,
 		continueLastPlaylist,
@@ -104,6 +107,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({
 				setIsSpotifyEnabled(userData.isSpotifyEnabled)
 			if (typeof userData.isAutoIDEnabled === 'boolean')
 				setIsAutoIDEnabled(userData.isAutoIDEnabled)
+			setIsObsNowPlayingEnabled(!!userData.isObsNowPlayingEnabled)
 			if (typeof userData.isAutoIDCleanupEnabled === 'boolean')
 				setIsAutoIDCleanupEnabled(userData.isAutoIDCleanupEnabled)
 			if (typeof userData.isAutoIDDelayEnabled === 'boolean')
@@ -148,6 +152,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({
 				isSpotifyEnabled: !!userData.isSpotifyEnabled,
 				continueLastPlaylist: !!userData.continueLastPlaylist,
 				isAutoIDEnabled: !!userData.isAutoIDEnabled,
+				isObsNowPlayingEnabled: !!userData.isObsNowPlayingEnabled,
 				isAutoIDCleanupEnabled: !!userData.isAutoIDCleanupEnabled,
 				isAutoIDDelayEnabled: !!userData.isAutoIDDelayEnabled,
 				autoIDDelaySeconds: String(userData.autoIDDelaySeconds ?? ''),
@@ -166,6 +171,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({
 				isReportEnabled: !!userData.isReportEnabled,
 				isSpotifyEnabled: !!userData.isSpotifyEnabled,
 				isAutoIDEnabled: !!userData.isAutoIDEnabled,
+				isObsNowPlayingEnabled: !!userData.isObsNowPlayingEnabled,
 				isAutoIDCleanupEnabled: !!userData.isAutoIDCleanupEnabled,
 				isAutoIDDelayEnabled: !!userData.isAutoIDDelayEnabled,
 				continueLastPlaylist: !!userData.continueLastPlaylist,
@@ -232,6 +238,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({
 			isReportEnabled !== initialPreferences.isReportEnabled ||
 			isSpotifyEnabled !== initialPreferences.isSpotifyEnabled ||
 			isAutoIDEnabled !== initialPreferences.isAutoIDEnabled ||
+			isObsNowPlayingEnabled !== initialPreferences.isObsNowPlayingEnabled ||
 			isAutoIDCleanupEnabled !== initialPreferences.isAutoIDCleanupEnabled ||
 			isAutoIDDelayEnabled !== initialPreferences.isAutoIDDelayEnabled ||
 			autoIDDelaySeconds !== initialPreferences.autoIDDelaySeconds ||
@@ -243,6 +250,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({
 		isReportEnabled,
 		isSpotifyEnabled,
 		isAutoIDEnabled,
+		isObsNowPlayingEnabled,
 		isAutoIDCleanupEnabled,
 		isAutoIDDelayEnabled,
 		autoIDDelaySeconds,
@@ -284,6 +292,8 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({
 				diffs.push('pref:isSpotifyEnabled')
 			if (isAutoIDEnabled !== initialPreferences.isAutoIDEnabled)
 				diffs.push('pref:isAutoIDEnabled')
+			if (isObsNowPlayingEnabled !== initialPreferences.isObsNowPlayingEnabled)
+				diffs.push('pref:isObsNowPlayingEnabled')
 			if (isAutoIDCleanupEnabled !== initialPreferences.isAutoIDCleanupEnabled)
 				diffs.push('pref:isAutoIDCleanupEnabled')
 			if (isAutoIDDelayEnabled !== initialPreferences.isAutoIDDelayEnabled)
@@ -325,6 +335,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({
 		isReportEnabled,
 		isSpotifyEnabled,
 		isAutoIDEnabled,
+		isObsNowPlayingEnabled,
 		isAutoIDCleanupEnabled,
 		isAutoIDDelayEnabled,
 		autoIDDelaySeconds,
@@ -371,6 +382,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({
 				isReportEnabled,
 				isSpotifyEnabled,
 				isAutoIDEnabled,
+				isObsNowPlayingEnabled,
 				isAutoIDCleanupEnabled,
 				isAutoIDDelayEnabled,
 				continueLastPlaylist,
@@ -410,6 +422,8 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({
 		setIsSpotifyEnabled: markDirtySetter(setIsSpotifyEnabled),
 		isAutoIDEnabled,
 		setIsAutoIDEnabled: markDirtySetter(setIsAutoIDEnabled),
+		isObsNowPlayingEnabled,
+		setIsObsNowPlayingEnabled: markDirtySetter(setIsObsNowPlayingEnabled),
 		isAutoIDCleanupEnabled,
 		setIsAutoIDCleanupEnabled: markDirtySetter(setIsAutoIDCleanupEnabled),
 		isAutoIDDelayEnabled,

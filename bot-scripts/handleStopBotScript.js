@@ -3,6 +3,7 @@
 
 const handleStopBotScript = async (event, arg, tmiInstance) => {	
 	if (tmiInstance) {
+		if (tmiInstance.stopOutputs) await tmiInstance.stopOutputs()
 		await tmiInstance.disconnect().then((data) => {
 			console.log('TWITCH CHAT HAS BEEN DISCONNECTED')
 			console.log('- - - - - - - - - - - - - - - - - -')

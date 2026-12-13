@@ -37,6 +37,7 @@ const App = (): JSX.Element => {
 		isIntervalEnabled,
 		isSpotifyEnabled,
 		isAutoIDEnabled,
+		isObsNowPlayingEnabled,
 		isAutoIDCleanupEnabled,
 		isAutoIDDelayEnabled,
 		autoIDDelaySeconds,
@@ -46,6 +47,7 @@ const App = (): JSX.Element => {
 		isDiscordAuthorized,
 		setIsDiscordAuthorized,		
 		formData,
+		initialFormData,
 		setFormData,		
 		commitInitial,
 		isTwitchAuthorized,
@@ -223,7 +225,11 @@ const App = (): JSX.Element => {
 	) => {
 		handleConnect(
 			event,
-			formData,
+			{
+				...formData,
+				obsWebsocketAddress: initialFormData.obsWebsocketAddress,
+				obsWebsocketPassword: initialFormData.obsWebsocketPassword,
+			},
 			ipcRenderer,
 			addMessageToQueue,
 			setIsBotConnected,
@@ -266,6 +272,7 @@ const App = (): JSX.Element => {
 			isObsResponseEnabled,
 			isSpotifyEnabled,
 			isAutoIDEnabled,
+			isObsNowPlayingEnabled,
 			isAutoIDCleanupEnabled,
 			isAutoIDDelayEnabled,
 			autoIDDelaySeconds,

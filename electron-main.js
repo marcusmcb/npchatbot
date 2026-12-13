@@ -396,13 +396,21 @@ ipcMain.on('start-bot-script', async (event, arg) => {
 		loadConfigurations()
 			.then((config) => {
 				setTimeout(async () => {
-					const init = await initializeBot(config)
-					tmiInstance = init
-					botProcess === true
-					event.reply('start-bot-response', {
-						success: true,
-						message: 'npChatbot is connected to your Twitch channel.',
-					})
+					try {
+						const init = await initializeBot(config)
+						tmiInstance = init
+						botProcess === true
+						event.reply('start-bot-response', {
+							success: true,
+							message: 'npChatbot is connected to your Twitch channel.',
+						})
+					} catch (error) {
+						console.error('Failed to start bot:', error)
+						event.reply('start-bot-response', {
+							success: false,
+							error: 'Failed to start the bot. Check the OBS connection and try again.',
+						})
+					}
 				}, 1000)
 			})
 			.catch((err) => {

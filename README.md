@@ -149,6 +149,10 @@ The playlist created will then be updated with the songs you play during your DJ
 
 When enabled, npChatbot will automatically send a message to your channel's chat with the artist and title of each new song you play during your stream.  Additionally, npChatbot includes a tag clean-up feature which removes any additional text in parentheses or brackets from the current song playing before sending it to your chat.
 
+The **OBS** toggle beside Enable Auto ID displays the current song independently of chat Auto ID. Save the OBS websocket address and, if authentication is enabled, its password first. In OBS, create a text source named `obs-now-playing-enabled` and add it to your scene: use Text (GDI+) on Windows or Text (FreeType 2) on macOS. Set its appearance and position in OBS. The current song appears at startup, updates as songs change, and is cleared when the bot disconnects. If OBS is unavailable at disconnect, the text may need to be cleared manually.
+
+Auto ID Cleanup and Auto ID Delay apply to whichever outputs are enabled. Subsequent song changes are delayed for both outputs when delay is enabled; the initial OBS display appears immediately. This source is separate from the temporary `npchatbot-response` command source. If OBS disconnects or the source is missing, npChatbot reports the error and retries while chat continues.
+
 ### Automated/Interval Messages (optional)
 
 In the Session section, when "Enable Interval Messages" is enabled, npChatbot will periodically add a message to your chat that prompts your viewers to try out the various npChatbot commands.

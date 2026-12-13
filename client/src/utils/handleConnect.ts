@@ -17,6 +17,7 @@ const handleConnect = async (
 			? formData.obsWebsocketPassword
 			: '',
 		isObsResponseEnabled: formData.isObsResponseEnabled,
+		isObsNowPlayingEnabled: formData.isObsNowPlayingEnabled,
 		// Do not send refresh tokens from renderer; they are stored securely in the OS keystore.
 		isSpotifyEnabled: formData.isSpotifyEnabled,
 		continueLastPlaylist: formData.continueLastPlaylist,

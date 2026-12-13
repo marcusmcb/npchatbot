@@ -38,24 +38,34 @@ let hasSeededSongsPlayedForContinuedPlaylistByProvider = {}
 // every polling interval.
 let lastSeratoCurrent = null
 let lastSeratoPrevious = null
+const pendingAutoIdTimers = new Set()
+let trackingRun = 0
 
 const sendAutoIdMessage = (
 	twitchClient,
 	channel,
 	liveCurrent,
 	isAutoIDDelayEnabled,
-	autoIDDelaySeconds
+	autoIDDelaySeconds,
+	onPublish,
+	sendChat = true
 ) => {
 	const delaySeconds = Number(autoIDDelaySeconds || 0)
+	const publish = () => {
+		if (sendChat) twitchClient.say(channel, `Now playing: ${liveCurrent}`)
+		if (onPublish) onPublish(liveCurrent)
+	}
 
 	if (isAutoIDDelayEnabled === true && delaySeconds > 0) {
-		setTimeout(() => {
-			twitchClient.say(channel, `Now playing: ${liveCurrent}`)
+		const timer = setTimeout(() => {
+			pendingAutoIdTimers.delete(timer)
+			publish()
 		}, delaySeconds * 1000)
+		pendingAutoIdTimers.add(timer)
 		return
 	}
 
-	twitchClient.say(channel, `Now playing: ${liveCurrent}`)
+	publish()
 }
 
 const ensureProviderState = (providerId) => {
@@ -202,7 +212,8 @@ const syncProviderPlaylistFromSerato = async (
 
 // (Spotify implementation was historically embedded here; now handled via provider adapter)
 
-const trackCurrentSongPlaying = async (config, url, twitchClient, wss) => {
+const trackCurrentSongPlaying = async (config, url, twitchClient, wss, nowPlayingDisplay) => {
+	const run = ++trackingRun
 	const channel = `#${config.twitchChannelName}`
 	const isSpotifyEnabled = config.isSpotifyEnabled
 	const isAutoIDEnabled = config.isAutoIDEnabled
@@ -254,7 +265,8 @@ const trackCurrentSongPlaying = async (config, url, twitchClient, wss) => {
 		}
 
 		// Seed historical tracks so mid-set starts are represented.
-		await trackLogStore.seedFromLiveReport(url, isAutoIDCleanupEnabled)
+		await trackLogStore.seedFromLiveReport(url, isAutoIDCleanupEnabled, () => run === trackingRun)
+		if (run !== trackingRun) return
 
 		// Immediately publish a live-report snapshot from the seeded
 		// track log so commands like !np and !np previous see the
@@ -301,12 +313,18 @@ const trackCurrentSongPlaying = async (config, url, twitchClient, wss) => {
 		}, 3000)
 	}
 
+	if (run !== trackingRun) return
+	if (nowPlayingDisplay && trackLogStore.getCurrentSong()) {
+		nowPlayingDisplay.update(trackLogStore.getCurrentSong())
+	}
+
 	trackingInterval = setInterval(async () => {
 		// Use both the current and previous entries from the
 		// Serato Live playlist so we can detect back-to-back
 		// doubles even when the track title does not change
 		// between polls.
 		const { current, previous } = await checkCurrentSongWithPrevious(url)
+		if (run !== trackingRun) return
 		const rawCurrentSong = current
 
 		if (rawCurrentSong === null) {
@@ -376,14 +394,16 @@ const trackCurrentSongPlaying = async (config, url, twitchClient, wss) => {
 			setCurrentPlaylistSummary(liveReport)
 
 			// return the current song playing if the Auto ID feature is enabled
-			if (isAutoIDEnabled === true) {
+			if (isAutoIDEnabled === true || nowPlayingDisplay) {
 				const liveCurrent = trackLogStore.getCurrentSong()
 				sendAutoIdMessage(
 					twitchClient,
 					channel,
 					liveCurrent,
 					isAutoIDDelayEnabled,
-					autoIDDelaySeconds
+					autoIDDelaySeconds,
+					nowPlayingDisplay ? nowPlayingDisplay.update : undefined,
+					isAutoIDEnabled === true
 				)
 			}
 			// update the user's Spotify playlist with the current song playing
@@ -406,17 +426,20 @@ const trackCurrentSongPlaying = async (config, url, twitchClient, wss) => {
 }
 
 const endTrackCurrentSongPlaying = () => {
+	trackingRun++
+	for (const timer of pendingAutoIdTimers) clearTimeout(timer)
+	pendingAutoIdTimers.clear()
 	if (trackingInterval) {
 		clearInterval(trackingInterval)
 		trackingInterval = null
-		trackLogStore.reset()
-		hasSeededSongsPlayedForContinuedPlaylistByProvider = {}
-		songsPlayedByProvider = {}
-		lastSeratoCurrent = null
-		lastSeratoPrevious = null
 		console.log('Auto ID tracking interval successfully ended.')
 		console.log('--------------------------------------')
 	}
+	trackLogStore.reset()
+	hasSeededSongsPlayedForContinuedPlaylistByProvider = {}
+	songsPlayedByProvider = {}
+	lastSeratoCurrent = null
+	lastSeratoPrevious = null
 }
 
 module.exports = {

@@ -55,6 +55,13 @@
 	margin-top: 6px;
 }
 
+.auto-id-row {
+	display: flex;
+	align-items: center;
+	gap: 18px;
+	flex-wrap: wrap;
+}
+
 .auto-id-delay-control {
 	display: flex;
 	align-items: center;

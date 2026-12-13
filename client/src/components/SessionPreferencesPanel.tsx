@@ -31,7 +31,7 @@ const SessionPreferencesPanel: React.FC<SessionPreferencesPanelProps> = (props) 
 		formData, setFormData, isTwitchAuthorized,
 		isObsResponseEnabled, setIsObsResponseEnabled,
 		isIntervalEnabled, setIsIntervalEnabled,
-		isAutoIDEnabled, isAutoIDDelayEnabled, setIsAutoIDDelayEnabled,
+		isAutoIDEnabled, isObsNowPlayingEnabled, isAutoIDDelayEnabled, setIsAutoIDDelayEnabled,
 		autoIDDelaySeconds, setAutoIDDelaySeconds,
 	} = useUserContext()
 
@@ -66,7 +66,7 @@ const SessionPreferencesPanel: React.FC<SessionPreferencesPanelProps> = (props) 
 			id: 'autoIDDelayEnabled',
 			label: 'Auto ID Delay',
 			enabled: isAutoIDDelayEnabled,
-			disabled: !isTwitchAuthorized || !isAutoIDEnabled || props.isBotConnected,
+			disabled: !isTwitchAuthorized || (!isAutoIDEnabled && !isObsNowPlayingEnabled) || props.isBotConnected,
 			onToggle: () => setIsAutoIDDelayEnabled(!isAutoIDDelayEnabled),
 			fieldId: 'autoIDDelaySeconds',
 			fieldLabel: 'Duration (in seconds):',

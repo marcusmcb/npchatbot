@@ -31,16 +31,27 @@ const PreferencesPanel: React.FC<PreferencesPanelProps> = (props) => {
 		setContinueLastPlaylist,
 		isAutoIDEnabled,
 		setIsAutoIDEnabled,
+		isObsNowPlayingEnabled,
+		setIsObsNowPlayingEnabled,
 		isAutoIDCleanupEnabled,
 		setIsAutoIDCleanupEnabled,
+		formData,
+		initialFormData,
 	} = useUserContext()
 
 	const isSpotifyToggleDisabled = !isSpotifyAuthorized || props.isBotConnected
 	const isContinueLastDisabled =
 		!isSpotifyAuthorized || !isSpotifyEnabled || props.isBotConnected
 	const isAutoIdToggleDisabled = !isTwitchAuthorized || props.isBotConnected
+	const obsCredentialsSaved =
+		!!initialFormData.obsWebsocketAddress.trim() &&
+		formData.obsWebsocketAddress === initialFormData.obsWebsocketAddress &&
+		formData.obsWebsocketPassword === initialFormData.obsWebsocketPassword
+	const isObsNowPlayingDisabled =
+		!isTwitchAuthorized || props.isBotConnected ||
+		(!obsCredentialsSaved && !isObsNowPlayingEnabled)
 	const isAutoIdCleanupDisabled =
-		!isTwitchAuthorized || !isAutoIDEnabled || props.isBotConnected
+		!isTwitchAuthorized || (!isAutoIDEnabled && !isObsNowPlayingEnabled) || props.isBotConnected
 	return (
 		<section className='app-container-column' aria-labelledby='preferences-heading'>
 			<h2 className='app-form-title' id='preferences-heading'>Chatbot Preferences</h2>
@@ -115,9 +126,9 @@ const PreferencesPanel: React.FC<PreferencesPanelProps> = (props) => {
 					?
 				</span>
 			</div>
-
 			{/* Auto ID Preferences */}
-			<div className='toggle-field interval-prefs-element'>
+			<div className='auto-id-row interval-prefs-element'>
+			<div className='toggle-field'>
 				<input
 					type='checkbox'
 					disabled={isAutoIdToggleDisabled}
@@ -149,6 +160,24 @@ const PreferencesPanel: React.FC<PreferencesPanelProps> = (props) => {
 					?
 				</span>
 			</div>
+			<div className='toggle-field'>
+				<input
+					type='checkbox'
+					id='obsNowPlayingEnabled'
+					disabled={isObsNowPlayingDisabled}
+					checked={isObsNowPlayingEnabled}
+					onChange={() => setIsObsNowPlayingEnabled(!isObsNowPlayingEnabled)}
+					className={isObsNowPlayingDisabled ? 'disabled-toggle' : ''}
+				/>
+				<label htmlFor='obsNowPlayingEnabled' className={!isObsNowPlayingEnabled || isObsNowPlayingDisabled ? 'disabled-label' : ''}>
+					OBS
+				</label>
+				<span
+					className={`question-icon ${props.showTooltip === 'obsNowPlayingEnabled' ? 'active-icon' : ''}`}
+					onClick={() => props.setShowTooltip(props.showTooltip === 'obsNowPlayingEnabled' ? null : 'obsNowPlayingEnabled')}
+				>?</span>
+			</div>
+			</div>
 
 			<div className='toggle-field interval-prefs-element'>
 				<input
@@ -162,12 +191,12 @@ const PreferencesPanel: React.FC<PreferencesPanelProps> = (props) => {
 				<label
 					htmlFor='autoIDCleanupEnabled'
 					className={
-						(!isAutoIDEnabled ||
+						((!isAutoIDEnabled && !isObsNowPlayingEnabled) ||
 						!isAutoIDCleanupEnabled ||
 						isAutoIdCleanupDisabled
 							? 'disabled-label'
 							: '') +
-						(props.isBotConnected || !isAutoIDEnabled
+						(props.isBotConnected || (!isAutoIDEnabled && !isObsNowPlayingEnabled)
 							? ' greyed-out-label'
 							: '')
 					}

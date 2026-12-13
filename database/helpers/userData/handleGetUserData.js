@@ -34,6 +34,7 @@ const handleGetUserData = async () => {
 					isSpotifyEnabled: !!user.isSpotifyEnabled,
 					continueLastPlaylist: !!user.continueLastPlaylist,
 					isAutoIDEnabled: !!user.isAutoIDEnabled,
+					isObsNowPlayingEnabled: !!user.isObsNowPlayingEnabled,
 					isAutoIDCleanupEnabled: !!user.isAutoIDCleanupEnabled,
 					isAutoIDDelayEnabled: !!user.isAutoIDDelayEnabled,
 					autoIDDelaySeconds: String(user.autoIDDelaySeconds ?? ''),

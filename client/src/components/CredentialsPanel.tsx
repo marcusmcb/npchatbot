@@ -96,6 +96,7 @@ const CredentialsPanel: React.FC<CredentialsPanelProps> = (props) => {
 		formData,
 		setFormData,
 		isObsResponseEnabled,
+		isObsNowPlayingEnabled,
 	} = useUserContext()
 
 	const isObs = props.section === 'obs'
@@ -123,7 +124,7 @@ const CredentialsPanel: React.FC<CredentialsPanelProps> = (props) => {
 						showTooltip={props.showTooltip}
 						setShowTooltip={props.setShowTooltip}
 						hideSensitiveFields={isObs && hideSensitiveFields}
-						isObsResponseEnabled={isObsResponseEnabled}
+						isObsResponseEnabled={isObsResponseEnabled || isObsNowPlayingEnabled}
 						isBotConnected={props.isBotConnected}
 					/>
 				))}
