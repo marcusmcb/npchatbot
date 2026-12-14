@@ -21,7 +21,7 @@ const tooltipTexts = {
 	autoIDEnabled:
 		'Enable this feature to automatically display the song currently playing in your chat as it updates.',
 	obsNowPlayingEnabled:
-		'Display the current song in the OBS text source named obs-now-playing-enabled. Save your OBS connection details first. This works independently of chat Auto ID.',
+		'Display the current song in the OBS text source named obs-now-playing-enabled. Save your OBS connection details first. This works independently from the Auto ID feature.',
 	autoIDCleanupEnabled:
 		"Remove text within brackets or parentheses from the current song's artist and title in enabled chat and OBS displays.",
 	autoIDDelayEnabled:
