@@ -124,7 +124,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({
 				setIsTwitchAuthorized(userData.isTwitchAuthorized)
 			if (typeof userData.isSpotifyAuthorized === 'boolean')
 				setIsSpotifyAuthorized(userData.isSpotifyAuthorized)
-			if (typeof userData.discord === 'object') setIsDiscordAuthorized(true)
+			setIsDiscordAuthorized(!!userData.discord)
 
 			// hydrate form data (normalize numbers to strings for inputs if needed)
 			const hydratedForm: UserContextType['formData'] = {

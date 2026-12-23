@@ -1,7 +1,9 @@
 const defaultDb = require('../../database/database')
 const { storeToken, getToken } = require('./tokens')
+const { withUserLock } = require('./discordWebhook')
+const safeHttpError = require('../../scripts/safeHttpError')
 
-const migrateUserTokensForProviders = async (
+const migrateUserTokensUnlocked = async (
 	user,
 	providers = ['spotify', 'discord', 'twitch'],
 	db = defaultDb
@@ -13,15 +15,25 @@ const migrateUserTokensForProviders = async (
 	for (const provider of providers) {
 		try {
 			// Check if keystore already has tokens for this user/provider
-			let existing = await getToken(provider, user._id).catch(() => null)
+			let existing = provider === 'discord'
+				? await getToken(provider, user._id)
+				: await getToken(provider, user._id).catch(() => null)
 			// Fallback: some older installs may have written tokens under a 'default' account
 			if (!existing) {
-				const fallback = await getToken(provider, 'default').catch(() => null)
+				const fallback = provider === 'discord'
+					? await getToken(provider, 'default')
+					: await getToken(provider, 'default').catch(() => null)
 				if (fallback) {
 					// copy to canonical account
-					await storeToken(provider, user._id, fallback).catch(() => null)
+					if (provider === 'discord') {
+						await storeToken(provider, user._id, fallback, { preserveExisting: true })
+					} else {
+						await storeToken(provider, user._id, fallback).catch(() => null)
+					}
 					// re-read
-					existing = await getToken(provider, user._id).catch(() => null)
+					existing = provider === 'discord'
+						? await getToken(provider, user._id)
+						: await getToken(provider, user._id).catch(() => null)
 					if (existing)
 						console.log(
 							`Found fallback keystore entry for ${provider} and copied to user ${user._id}`
@@ -108,7 +120,7 @@ const migrateUserTokensForProviders = async (
 			if (!blob) continue
 
 			// Store into keystore
-			await storeToken(provider, user._id, blob)
+			await storeToken(provider, user._id, blob, provider === 'discord' ? { preserveExisting: true } : undefined)
 
 			// Verify the write
 			const verify = await getToken(provider, user._id).catch(() => null)
@@ -139,15 +151,21 @@ const migrateUserTokensForProviders = async (
 			console.log(`Migrated ${provider} for user ${user._id}`)
 			migrated.push(provider)
 		} catch (e) {
+			const detail = provider === 'discord' ? safeHttpError(e) : e
 			console.error(
 				`Failed to migrate ${provider} for user ${user && user._id}:`,
-				e
+				detail
 			)
-			errors.push({ provider, error: String(e) })
+			errors.push({ provider, error: String(detail) })
 		}
 	}
 
 	return { migrated, errors }
+}
+
+const migrateUserTokensForProviders = (user, providers, db) => {
+	if (!user || !user._id) return Promise.resolve()
+	return withUserLock(user._id, () => migrateUserTokensUnlocked(user, providers, db))
 }
 
 const migrateAllUsers = async (

@@ -50,7 +50,6 @@ const handleGetUserData = async () => {
 					// Do expose non-sensitive discord webhook metadata if present
 					discord: user.discord
 						? {
-								webhook_url: user.discord.webhook_url || null,
 								channel_id: user.discord.channel_id || null,
 								guild_id: user.discord.guild_id || null,
 								webhook_id: user.discord.webhook_id || null,

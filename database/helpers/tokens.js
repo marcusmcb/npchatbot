@@ -40,19 +40,22 @@ const setWithRetry = async (service, account, value) => {
 	}
 }
 
-const storeToken = async (provider, account = 'default', tokenData) => {
+const storeToken = async (provider, account = 'default', tokenData, options = {}) => {
 	if (!provider) throw new Error('provider required')
 	const service = serviceNameFor(provider)
 	const value = JSON.stringify(tokenData)
+	const write = options.preserveExisting
+		? (targetAccount) => keytar.setPassword(service, targetAccount, value)
+		: (targetAccount) => setWithRetry(service, targetAccount, value)
 	try {
-		return await setWithRetry(service, account, value)
+		return await write(account)
 	} catch (e) {
 		// On mac packaged builds, some environments reject per-user accounts unexpectedly.
 		// Fall back to a shared 'default' account so the app remains usable.
 		const isDarwin = process.platform === 'darwin'
 		const isPackaged = !!process.resourcesPath
 		if (isDarwin && isPackaged && account !== 'default') {
-			return await setWithRetry(service, 'default', value)
+			return await write('default')
 		}
 		throw e
 	}

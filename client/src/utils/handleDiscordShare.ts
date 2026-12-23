@@ -21,7 +21,7 @@ const handleDiscordShare = async (
 			}, 5000)
 		} else {
 			setCurrentDiscordMessage(
-				'Failed to share playlist to Discord.  Please re-authorize npChatbot with Discord.'
+				response?.message || 'Failed to share playlist to Discord.  Please re-authorize npChatbot with Discord.'
 			)
 			setTimeout(() => {
 				setCurrentDiscordMessage(null)

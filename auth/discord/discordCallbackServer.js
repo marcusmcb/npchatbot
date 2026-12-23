@@ -201,14 +201,16 @@ const startDiscordCallbackServer = ({
 				}
 
 				if (code) {
-					await initDiscordAuthToken(
+					const success = await initDiscordAuthToken(
 						code,
 						wss,
 						getMainWindow && getMainWindow()
 					)
-					setTimeout(() => {
-						console.log('Discord auth token initialized.')
-					}, 100)
+					if (!success) {
+						res.writeHead(500, { 'Content-Type': 'text/plain' })
+						res.end('Discord authorization could not be completed. Check npChatbot for details.')
+						return
+					}
 				}
 
 				res.writeHead(200, { 'Content-Type': 'text/plain' })

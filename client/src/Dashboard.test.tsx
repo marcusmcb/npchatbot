@@ -85,6 +85,14 @@ test('does not log saved credentials when loading and saving preferences', async
 	expect(logs).not.toContain(webhook)
 })
 
+test('shows Discord as not linked when no Discord metadata exists', async () => {
+	ipcRenderer.invoke.mockImplementation(async (channel: string) =>
+		channel === 'get-user-data' ? { data: { ...userData, discord: null } } : { success: true }
+	)
+	await renderDashboard()
+	expect(screen.getByRole('button', { name: 'Authorize Discord: Not linked' })).toBeInTheDocument()
+})
+
 test('groups every control under the SVG sections and shows the welcome message', async () => {
 	await renderDashboard()
 	const credentials = screen.getByRole('region', { name: 'Credentials' })

@@ -45,7 +45,7 @@ const {
 
 // user data handler
 const getUserData = require('./database/helpers/userData/getUserData')
-const { getToken } = require('./database/helpers/tokens')
+const { getDiscordWebhook, migrateDiscordWebhooks } = require('./database/helpers/discordWebhook')
 
 /* PLAYLIST HANDLERS */
 const {
@@ -162,17 +162,13 @@ try {
 						? twitchChannelName.trim()
 						: userData?.twitchChannelName || 'Unknown'
 
-				// use webhook URL from keytar token blob if available, otherwise fall back to legacy DB field
-				let webhookURL = null
+				let webhookURL
 				try {
-					if (userData && userData._id) {
-						const discordBlob = await getToken('discord', userData._id)
-						webhookURL = discordBlob?.webhook?.url || null
-					}
-				} catch {
-					webhookURL = null
+					webhookURL = userData?._id ? await getDiscordWebhook(db, userData._id) : null
+				} catch (error) {
+					console.error('Discord credential storage is unavailable:', safeHttpError(error))
+					return { success: false, message: 'Discord credential storage is unavailable. Please try again.' }
 				}
-				if (!webhookURL) webhookURL = userData?.discord?.webhook_url || null
 				if (!webhookURL) {
 					return {
 						success: false,
@@ -362,28 +358,20 @@ ipcMain.on('update-connection-state', (event, state) => {
 })
 
 ipcMain.on('share-playlist-to-discord', async (event, payload) => {
-	const { spotifyURL, sessionDate } = payload || {}
-	const userData = await getUserData(db)
-	const twitchChannelName = userData?.twitchChannelName
-	// use webhook URL from keytar token blob if available, otherwise fall back to legacy DB field
-	let webhookURL = null
 	try {
-		if (userData && userData._id) {
-			const discordBlob = await getToken('discord', userData._id)
-			webhookURL = discordBlob?.webhook?.url || null
-		}
-	} catch (e) {
-		// keytar may not be available in some environments; fall back to DB
-		webhookURL = null
+		const { spotifyURL, sessionDate } = payload || {}
+		const userData = await getUserData(db)
+		const webhookURL = userData?._id ? await getDiscordWebhook(db, userData._id) : null
+		await sharePlaylistToDiscord(
+			spotifyURL, webhookURL, userData?.twitchChannelName, sessionDate, event
+		)
+	} catch (error) {
+		console.error('Discord credential storage is unavailable:', safeHttpError(error))
+		event.reply('share-playlist-to-discord-response', {
+			success: false,
+			message: 'Discord credential storage is unavailable. Please try again.',
+		})
 	}
-	if (!webhookURL) webhookURL = userData?.discord?.webhook_url || null
-	await sharePlaylistToDiscord(
-		spotifyURL,
-		webhookURL,
-		twitchChannelName,
-		sessionDate,
-		event,
-	)
 })
 
 // ipc handler for the Twitch connection process
@@ -528,6 +516,9 @@ app.on('activate', async () => {
 
 app.on('ready', async () => {
 	startServer()
+	migrateDiscordWebhooks(db).catch((error) =>
+		console.error('Discord webhook migration failed; it will be retried:', safeHttpError(error))
+	)
 	// run migration before creating the main window so tokens are migrated on app startup.
 	// controlled by env var MIGRATE_ON_STARTUP (default: enabled). Set to 'false' to skip.
 	const migrateFlag = process.env.MIGRATE_ON_STARTUP

@@ -119,6 +119,10 @@ Use the Update button in the header to save credentials and preferences across a
 
 Authorization codes, tokens, and passwords should not be included in diagnostic logs.
 Logs created by earlier versions may contain credentials; treat them as sensitive.
+Discord webhook URLs are stored in the operating system credential store. Existing
+URLs are migrated on startup or the next share; if storage is unavailable, the
+app reports an error and retries later. Migration compacts the active user database,
+but does not remove copies from backups, old logs, or previously distributed builds.
 The current packaging configuration can include local `.env`, `server.key`, and
 `server.cert` files. Do not distribute builds containing secrets: an Electron
 archive does not keep its contents confidential.
