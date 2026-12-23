@@ -117,6 +117,12 @@ Once authorized, you can then enter in your user credentials:
 
 Use the Update button in the header to save credentials and preferences across all sections.
 
+Authorization codes, tokens, and passwords should not be included in diagnostic logs.
+Logs created by earlier versions may contain credentials; treat them as sensitive.
+The current packaging configuration can include local `.env`, `server.key`, and
+`server.cert` files. Do not distribute builds containing secrets: an Electron
+archive does not keep its contents confidential.
+
 <hr>
 
 ### OBS Websocket & Password (optional)

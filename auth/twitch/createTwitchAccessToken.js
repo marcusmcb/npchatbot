@@ -3,10 +3,11 @@ const db = require('../../database/database')
 const logToFile = require('../../scripts/logger')
 const WebSocket = require('ws')
 const { storeToken, getToken, deleteToken } = require('../../database/helpers/tokens')
+const safeHttpError = require('../../scripts/safeHttpError')
 
 const exchangeCodeForToken = async (code) => {
 	// mainWindow.webContents.send('auth-code', { exchangeCodeForToken: code })
-	logToFile(`exchangeCodeForToken called with code: ${code}`)
+	logToFile('Exchanging Twitch authorization code.')
 
 	const params = new URLSearchParams()
 	params.append('client_id', `${process.env.TWITCH_CLIENT_ID}`)
@@ -14,35 +15,25 @@ const exchangeCodeForToken = async (code) => {
 	params.append('code', code)
 	params.append('grant_type', 'authorization_code')
 	params.append('redirect_uri', `${process.env.TWITCH_AUTH_REDIRECT_URL}`)
-	logToFile(`client_id: ${JSON.stringify(process.env.TWITCH_CLIENT_ID)}`)
-	logToFile(
-		`client_secret: ${JSON.stringify(process.env.TWITCH_CLIENT_SECRET)}`
-	)
-	logToFile(`code: ${JSON.stringify(code)}`)
-	logToFile(
-		`redirect_uri: ${JSON.stringify(process.env.TWITCH_AUTH_REDIRECT_URL)}`
-	)
-	logToFile(`* * * * * * * * * * * * * * * * * * *`)
-
 	try {
 		const response = await axios.post(`${process.env.TWITCH_AUTH_URL}`, params)
 		if (response.data) {
 			// mainWindow.webContents.send('auth-code', {
 			// 	exchanged_token: response.data,
 			// })
-			logToFile(`Token exchange successful: ${JSON.stringify(response.data)}`)
+			logToFile('Twitch token exchange successful.')
 			logToFile(`* * * * * * * * * * * * * * * * * * *`)
 			return response.data
 		} else {
 			// mainWindow.webContents.send('auth-code', { foo_error: response })
-			logToFile(`Token exchange error: ${JSON.stringify(response)}`)
+			logToFile('Twitch token exchange returned no data.')
 			logToFile(`* * * * * * * * * * * * * * * * * * *`)
 		}
 	} catch (error) {
-		console.error('Error exchanging code for token:', error)
+		console.error('Error exchanging Twitch code for token:', safeHttpError(error))
 		logToFile(`* * * * * * * * * * * * * * * * * * *`)
 		// mainWindow.webContents.send('auth-code', { exchange_token_error: error })
-		logToFile(`Error exchanging code for token: ${error}`)
+		logToFile(`Error exchanging Twitch code for token: ${safeHttpError(error)}`)
 		logToFile(`* * * * * * * * * * * * * * * * * * *`)
 	}
 }
@@ -52,12 +43,10 @@ const initTwitchAuthToken = async (code, wss, mainWindow) => {
 	try {
 		const token = await exchangeCodeForToken(code)
 		if (token) {
-			logToFile(
-				`exchangeCodeForToken result successful: ${JSON.stringify(token)}`
-			)
+			logToFile('Twitch token exchange result received.')
 			logToFile(`* * * * * * * * * * * * * * * * * * *`)
 		} else {
-			logToFile(`exchangeCodeForToken result error: ${JSON.stringify(token)}`)
+			logToFile('Twitch token exchange failed.')
 			logToFile(`* * * * * * * * * * * * * * * * * * *`)
 			// add return statement here and logic to notify user
 			// in the client UI that the token exchange failed
@@ -70,8 +59,7 @@ const initTwitchAuthToken = async (code, wss, mainWindow) => {
 		)
 
 	if (user) {
-			console.log('User found: ', user)
-			logToFile(`User found: ${JSON.stringify(user)}`)
+			logToFile('User found for Twitch authorization.')
 			logToFile(`* * * * * * * * * * * * * * * * * * *`)
 			// store token securely in OS keystore and mark authorized in DB
 			try {
@@ -86,7 +74,7 @@ const initTwitchAuthToken = async (code, wss, mainWindow) => {
 					)
 				}
 			} catch (e) {
-				const msg = e && e.message ? e.message : String(e)
+				const msg = safeHttpError(e)
 				logToFile(`Error storing twitch token in keystore: ${msg}`)
 				console.error('Error storing twitch token in keystore:', msg)
 			}
@@ -106,7 +94,7 @@ const initTwitchAuthToken = async (code, wss, mainWindow) => {
 					db.users.update({ _id: newDoc._id }, { $set: { isTwitchAuthorized: true } }, {}, (err) => (err ? reject(err) : resolve(true)))
 				)
 			} catch (e) {
-				const msg = e && e.message ? e.message : String(e)
+				const msg = safeHttpError(e)
 				logToFile(`Error storing twitch token in keystore (insert): ${msg}`)
 				console.error('Error storing twitch token in keystore (insert):', msg)
 			}
@@ -117,10 +105,10 @@ const initTwitchAuthToken = async (code, wss, mainWindow) => {
 			}
 		})
 	} catch (error) {
-		console.error('Error exchanging code for token:', error)
+		console.error('Error during Twitch authorization:', safeHttpError(error))
 		wss.clients.forEach((client) => {
 			if (client.readyState === WebSocket.OPEN) {
-				client.send(`Error during authorization 01: ${error}`)
+				client.send('Error during authorization 01.')
 			}
 		})
 	}
@@ -135,7 +123,7 @@ const getTwitchRefreshToken = async (refreshToken) => {
 
 	try {
 		const response = await axios.post(`${process.env.TWITCH_AUTH_URL}`, params)
-		logToFile(`REFRESH TOKEN DATA: ${JSON.stringify(response.data)}`)
+		logToFile('Twitch access token refreshed.')
 		// console.log('TOKEN DATA: ')
 		// console.log(response.data)
 		console.log('Twitch Auth Token Returned')
@@ -143,8 +131,8 @@ const getTwitchRefreshToken = async (refreshToken) => {
 		console.log('--------------------------------------')
 		return response.data
 	} catch (error) {
-		logToFile(`TWITCH REFRESH TOKEN ERROR: ${error.response.data}`)
-		console.log('TWITCH REFRESH TOKEN ERROR: ', error.response.data)
+		logToFile(`TWITCH REFRESH TOKEN ERROR: ${safeHttpError(error)}`)
+		console.error('TWITCH REFRESH TOKEN ERROR:', safeHttpError(error))
 		return error.response.data
 	}
 }
@@ -162,7 +150,7 @@ const updateUserToken = async (db, event, token) => {
 			return { success: false, error: 'No user found' }
 		}
 
-		logToFile(`USER FOUND FOR TOKEN UPDATE: ${JSON.stringify(user)}`)
+		logToFile('User found for Twitch token update.')
 
 		try {
 			// Do NOT persist raw access tokens to the DB. Store in OS keystore instead.
@@ -179,7 +167,7 @@ const updateUserToken = async (db, event, token) => {
 			)
 
 			if (userDoc) {
-				logToFile(`USER DATA AFTER TOKEN UPDATE: ${JSON.stringify(userDoc)}`)
+				logToFile('User data retrieved after Twitch token update.')
 				logToFile('*******************************')
 				// sanitize before sending to renderer
 				const sanitized = {
@@ -199,15 +187,15 @@ const updateUserToken = async (db, event, token) => {
 				}
 			}
 		} catch (error) {
-			logToFile(`ERROR UPDATING TOKEN: ${JSON.stringify(error)}`)
+			logToFile(`ERROR UPDATING TOKEN: ${safeHttpError(error)}`)
 			logToFile('*******************************')
-			console.log('ERROR UPDATING TOKEN: ', error)
+			console.error('ERROR UPDATING TOKEN:', safeHttpError(error))
 			return { success: false, error }
 		}
 	} catch (error) {
-		logToFile(`ERROR UPDATING TOKEN: ${JSON.stringify(error)}`)
+		logToFile(`ERROR UPDATING TOKEN: ${safeHttpError(error)}`)
 		logToFile('*******************************')
-		console.error('Error updating the user token:', error)
+		console.error('Error updating the user token:', safeHttpError(error))
 		return { success: false, error: 'Error updating user token' }
 	}
 }

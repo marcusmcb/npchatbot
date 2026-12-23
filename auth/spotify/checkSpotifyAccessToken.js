@@ -5,6 +5,7 @@ const {
 	getSpotifyAccessToken,
 } = require('../../auth/spotify/getSpotifyAccessToken')
 const { getToken } = require('../../database/helpers/tokens')
+const safeHttpError = require('../../scripts/safeHttpError')
 
 const checkSpotifyAccessToken = async () => {
 	try {		
@@ -62,13 +63,13 @@ const checkSpotifyAccessToken = async () => {
 			} else {
 				console.error(
 					'Error verifying Spotify access token:',
-					error.response?.data || error.message
+					safeHttpError(error)
 				)
 				return null
 			}
 		}
 	} catch (error) {
-		console.error('Error checking Spotify access token:', error.message)
+		console.error('Error checking Spotify access token:', safeHttpError(error))
 		return null
 	}
 }

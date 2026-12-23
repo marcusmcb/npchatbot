@@ -1,4 +1,5 @@
 const axios = require('axios')
+const safeHttpError = require('../../scripts/safeHttpError')
 const {
 	checkSpotifyAccessToken,
 } = require('../../auth/spotify/checkSpotifyAccessToken')
@@ -44,7 +45,7 @@ const getSpotifyPlaylistData = async (spotifyPlaylistId) => {
 		} catch (fallbackError) {
 			console.error(
 				'Error getting Spotify playlist data:',
-				fallbackError.response?.data || fallbackError.message
+				safeHttpError(fallbackError)
 			)
 			return null
 		}

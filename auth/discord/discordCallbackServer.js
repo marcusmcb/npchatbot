@@ -187,7 +187,7 @@ const startDiscordCallbackServer = ({
 				const state = urlObj.searchParams.get('state')
 
 				if (error) {
-					console.log('Discord Auth Error:', error)
+					console.log('Discord authorization was rejected.')
 					res.writeHead(400, { 'Content-Type': 'text/plain' })
 					res.end('Discord authorization failed.')
 					return

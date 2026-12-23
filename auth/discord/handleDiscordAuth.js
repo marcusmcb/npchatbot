@@ -3,6 +3,7 @@ const querystring = require('querystring')
 const db = require('../../database/database')
 const WebSocket = require('ws')
 const { storeToken } = require('../../database/helpers/tokens')
+const safeHttpError = require('../../scripts/safeHttpError')
 
 const getDiscordClientId = () => process.env.DISCORD_CLIENT_ID
 const getDiscordClientSecret = () => process.env.DISCORD_CLIENT_SECRET
@@ -49,7 +50,7 @@ const exchangeCodeForDiscordToken = async (code) => {
 		)
 		return response.data
 	} catch (error) {
-			console.error('Error exchanging Discord code for token:', error)
+			console.error('Error exchanging Discord code for token:', safeHttpError(error))
 			console.log('-------------------------------')
 			return error?.response?.data || { error: error.message }
 	}
@@ -59,8 +60,6 @@ const initDiscordAuthToken = async (code, wss, mainWindow) => {
 	try {
 		console.log('Exchanging Discord code for token...')
 		console.log('-------------------------------')
-		console.log('Auth Code: ', code)
-		console.log('-------------------------------')
 
 		// exchange auth code for token
 
@@ -68,7 +67,7 @@ const initDiscordAuthToken = async (code, wss, mainWindow) => {
 		// and discordAuthorizationCode in users.db
 
 		const tokenData = await exchangeCodeForDiscordToken(code)
-		if (tokenData) console.log('Token Data: ', tokenData)
+		if (tokenData?.access_token) console.log('Discord token exchange successful.')
 		console.log('-------------------------------')
 			// Persist tokens into OS keystore (keytar) and also update DB metadata/legacy fields
 			const findOneAsync = () => new Promise((resolve, reject) => db.users.findOne({}, (err, user) => (err ? reject(err) : resolve(user))))
@@ -87,7 +86,7 @@ const initDiscordAuthToken = async (code, wss, mainWindow) => {
 							webhook: tokenData.webhook,
 						})
 					} catch (e) {
-						console.error('Error storing Discord tokens in keytar:', e)
+						console.error('Error storing Discord tokens in keytar:', safeHttpError(e))
 					}
 					// update DB metadata only (no raw tokens)
 					await updateAsync({}, { $set: { discord: {
@@ -114,12 +113,12 @@ const initDiscordAuthToken = async (code, wss, mainWindow) => {
 							webhook: tokenData.webhook,
 						})
 					} catch (e) {
-						console.error('Error storing new Discord tokens in keytar:', e)
+						console.error('Error storing new Discord tokens in keytar:', safeHttpError(e))
 					}
 					console.log('New user created and Discord tokens stored (keystore).')
 				}
 			} catch (err) {
-				console.error('Error persisting Discord tokens:', err)
+				console.error('Error persisting Discord tokens:', safeHttpError(err))
 			}
 
 		wss.clients.forEach((client) => {
@@ -130,10 +129,10 @@ const initDiscordAuthToken = async (code, wss, mainWindow) => {
 
 		// mainWindow.webContents.send('discord-auth-success', tokenData)
 	} catch (error) {
-		console.error('Error exchanging code for token:', error)
+		console.error('Error during Discord authorization:', safeHttpError(error))
 		wss.clients.forEach((client) => {
 			if (client.readyState === WebSocket.OPEN) {
-				client.send(`Error during Discord auth: ${error}`)
+				client.send('Error during Discord auth.')
 			}
 		})
 	}

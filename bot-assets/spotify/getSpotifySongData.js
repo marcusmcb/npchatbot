@@ -1,5 +1,6 @@
 const axios = require('axios')
 const { stringSimilarity } = require('string-similarity-js')
+const safeHttpError = require('../../scripts/safeHttpError')
 const {
 	checkSpotifyAccessToken,
 } = require('../../auth/spotify/checkSpotifyAccessToken')
@@ -68,7 +69,7 @@ const getSpotifySongData = async (songQuery) => {
 		// add error message to response and return it
 		console.error(
 			`Error getting song data for "${songQuery}":`,
-			error.response?.data || error.message
+			safeHttpError(error)
 		)
 		return null
 	}

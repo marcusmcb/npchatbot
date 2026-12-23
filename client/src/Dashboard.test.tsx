@@ -63,6 +63,28 @@ const renderDashboard = async () => {
 	await waitFor(() => expect(screen.getByLabelText('Twitch© Channel Name:')).toHaveValue('test_channel'))
 }
 
+test('does not log saved credentials when loading and saving preferences', async () => {
+	const logToMain = jest.fn()
+	window.electron.logToMain = logToMain
+	const webhook = 'https://example.test/webhook-secret'
+	ipcRenderer.invoke.mockImplementation(async (channel: string) =>
+		channel === 'get-user-data'
+			? { data: { ...userData, discord: { webhook_url: webhook } } }
+			: { success: true }
+	)
+	await renderDashboard()
+	fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+	act(() => callbacks.get('userDataResponse')?.({ success: true, data: userData }))
+
+	const logs = JSON.stringify([
+		jest.mocked(console.log).mock.calls,
+		jest.mocked(console.debug).mock.calls,
+		logToMain.mock.calls,
+	])
+	expect(logs).not.toContain(userData.obsWebsocketPassword)
+	expect(logs).not.toContain(webhook)
+})
+
 test('groups every control under the SVG sections and shows the welcome message', async () => {
 	await renderDashboard()
 	const credentials = screen.getByRole('region', { name: 'Credentials' })

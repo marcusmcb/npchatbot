@@ -8,6 +8,7 @@ const {
 const { obs, connectToOBS } = require('./obs/obsConnection')
 const createNowPlayingDisplay = require('./obs/nowPlayingDisplay')
 const logToFile = require('./scripts/logger')
+const safeHttpError = require('./scripts/safeHttpError')
 
 // command config and command methods
 const autoCommandsConfig = require('./bot-assets/auto-commands/config/autoCommandsConfig')
@@ -41,7 +42,7 @@ const initializeBot = async (config) => {
 		const blob = await getKeystoreToken('twitch', config._id)
 		if (blob && blob.access_token) twitchAuthToken = blob.access_token
 	} catch (e) {
-		console.error('Error reading twitch token from keystore:', e)
+		console.error('Error reading twitch token from keystore:', safeHttpError(e))
 	}
 
 	const refreshTokenConfig = returnTwitchRefreshTokenConfig(
@@ -49,7 +50,7 @@ const initializeBot = async (config) => {
 		twitchAuthToken
 	)
 
-	logToFile(`REFRESH TOKEN CONFIG: ${JSON.stringify(refreshTokenConfig)}`)
+	logToFile('Twitch connection configuration prepared.')
 	logToFile('*******************************')
 
 	const twitchClient = new tmi.Client(refreshTokenConfig)
@@ -84,9 +85,9 @@ const initializeBot = async (config) => {
 		twitchClient.connect()
 	} catch (error) {
 		await stopOutputs()
-		logToFile(`TWITCH CONNECTION ERROR: ${error}`)
+		logToFile(`TWITCH CONNECTION ERROR: ${safeHttpError(error)}`)
 		logToFile('*******************************')
-		console.error('TWITCH CONNECTION ERROR: ', error)
+		console.error('TWITCH CONNECTION ERROR:', safeHttpError(error))
 		throw error
 	}
 

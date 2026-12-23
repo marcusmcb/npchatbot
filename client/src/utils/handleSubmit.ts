@@ -19,9 +19,7 @@ const handleSubmit = async (
 ) => {
 	setError('')
 	event.preventDefault()
-	console.log('--- Form Data Submitted ---')
-	console.log(formData)
-	console.log('---------------------------')
+	console.log('Submitting user preferences.')
 	if (
 		!formData.twitchChannelName ||
 		!formData.twitchChatbotName ||
@@ -60,7 +58,6 @@ const handleSubmit = async (
 
 	ipcRenderer.send('submit-user-data', submitData)
 	ipcRenderer.once('userDataResponse', (response: any) => {
-		console.log(response)
 		if (response && response.success) {
 			addMessageToQueue(response.message)
 			const nextForm = {

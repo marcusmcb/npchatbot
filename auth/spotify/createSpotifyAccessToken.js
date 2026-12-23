@@ -13,14 +13,10 @@ const db = require('../../database/database')
 const logToFile = require('../../scripts/logger')
 const WebSocket = require('ws')
 const { storeToken } = require('../../database/helpers/tokens')
+const safeHttpError = require('../../scripts/safeHttpError')
 
 const exchangeCodeForSpotifyToken = async (code) => {
-	logToFile(`exchangeCodeForSpotifyToken called with code: ${code}`)
-	logToFile(`* * * * * * *`)
-	logToFile(`Spotify client ID: ${process.env.SPOTIFY_CLIENT_ID}`)
-	logToFile(`Spotify client secret: ${process.env.SPOTIFY_CLIENT_SECRET}`)
-	logToFile(`Spotify redirect URI: ${process.env.SPOTIFY_REDIRECT_URI}`)
-	logToFile(`* * * * * * *`)
+	logToFile('Exchanging Spotify authorization code.')
 
 	const authHeader = Buffer.from(
 		`${process.env.SPOTIFY_CLIENT_ID}:${process.env.SPOTIFY_CLIENT_SECRET}`
@@ -45,24 +41,22 @@ const exchangeCodeForSpotifyToken = async (code) => {
 		)
 
 		if (response.data) {
-			console.log(`Token exchange successful: ${JSON.stringify(response.data)}`)
-			logToFile(`Token exchange successful: ${JSON.stringify(response.data)}`)
+			console.log('Spotify token exchange successful.')
+			logToFile('Spotify token exchange successful.')
 			logToFile(`* * * * * * *`)
 			return response.data
 		} else {
-			console.log(`Token exchange error: ${JSON.stringify(response)}`)
-			logToFile(`Token exchange error: ${JSON.stringify(response)}`)
+			console.error('Spotify token exchange returned no data.')
+			logToFile('Spotify token exchange returned no data.')
 			logToFile(`* * * * * * *`)
 		}
 	} catch (error) {
 		console.error(
 			'Error exchanging code for token:',
-			error.response?.data || error.message
+			safeHttpError(error)
 		)
 		logToFile(
-			`Error exchanging code for token: ${JSON.stringify(
-				error.response?.data || error.message
-			)}`
+			`Error exchanging Spotify code for token: ${safeHttpError(error)}`
 		)
 		logToFile(`* * * * * * *`)
 	}
@@ -71,27 +65,7 @@ const exchangeCodeForSpotifyToken = async (code) => {
 const initSpotifyAuthToken = async (code, wss, mainWindow) => {
 	try {
 		const token = await exchangeCodeForSpotifyToken(code)
-		if (token) {
-			console.log(
-				`exchangeCodeForSpotifyToken result successful: ${JSON.stringify(
-					token
-				)}`
-			)
-			logToFile(
-				`exchangeCodeForSpotifyToken result successful: ${JSON.stringify(
-					token
-				)}`
-			)
-			logToFile(`* * * * * * *`)
-		} else {
-			console.log(
-				`exchangeCodeForSpotifyToken result error: ${JSON.stringify(token)}`
-			)
-			logToFile(
-				`exchangeCodeForSpotifyToken result error: ${JSON.stringify(token)}`
-			)
-			logToFile(`* * * * * * *`)
-		}
+		if (!token) logToFile('Spotify token exchange failed.')
 
 			// Wrap the DB operations in promises so we can await them and ensure tests observe the changes
 			const findOneAsync = () =>
@@ -121,7 +95,7 @@ const initSpotifyAuthToken = async (code, wss, mainWindow) => {
 					console.log('User updated successfully! (tokens stored in keytar)')
 					logToFile('User updated successfully! (tokens stored in keytar)')
 				} catch (e) {
-					const msg = e && e.message ? e.message : String(e)
+					const msg = safeHttpError(e)
 					console.error('Error storing tokens in keytar:', msg)
 					logToFile(`Error storing tokens in keytar: ${msg}`)
 				}
@@ -141,7 +115,7 @@ const initSpotifyAuthToken = async (code, wss, mainWindow) => {
 					// notify renderer that auth succeeded, but do NOT include tokens or sensitive fields
 					mainWindow.webContents.send('auth-successful', { _id: newDoc._id })
 				} catch (e) {
-					const msg = e && e.message ? e.message : String(e)
+					const msg = safeHttpError(e)
 					console.error('Error creating new user or storing new user tokens in keytar:', msg)
 					logToFile(`Error creating new user or storing new user tokens in keytar: ${msg}`)
 				}
@@ -152,13 +126,13 @@ const initSpotifyAuthToken = async (code, wss, mainWindow) => {
 			}
 		})
 	} catch (error) {
-		console.error('Error exchanging code for token:', error)
+		console.error('Error during Spotify authorization:', safeHttpError(error))
 		wss.clients.forEach((client) => {
 			if (client.readyState === WebSocket.OPEN) {
-				client.send(`Error during Spotify auth: ${error}`)
+				client.send('Error during Spotify auth.')
 			}
 		})
-		logToFile(`Error exchanging code for token: ${error}`)
+		logToFile(`Error during Spotify authorization: ${safeHttpError(error)}`)
 		logToFile(`* * * * * * *`)
 	}
 }

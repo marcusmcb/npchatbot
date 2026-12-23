@@ -3,6 +3,7 @@ const db = require('../../database/database')
 const getUserData = require('../../database/helpers/userData/getUserData')
 const { getToken, storeToken } = require('../../database/helpers/tokens')
 const logToFile = require('../../scripts/logger')
+const safeHttpError = require('../../scripts/safeHttpError')
 
 const getSpotifyAccessToken = async () => {
 	logToFile('Refreshing Spotify access token...')
@@ -30,7 +31,6 @@ const getSpotifyAccessToken = async () => {
 		}).toString()
 
 		logToFile('Sending request to Spotify for new access token...')
-		logToFile(`${JSON.stringify(data)}`)
 		logToFile('-------------------------')
 
 		const response = await axios.post(
@@ -46,12 +46,7 @@ const getSpotifyAccessToken = async () => {
 
 		const newAccessToken = response.data.access_token
 
-		logToFile('New Spotify access token:')
-		logToFile('-------------------------')
-		logToFile(newAccessToken)
-		logToFile('-------------------------')
-		console.log('New Spotify access token:', newAccessToken)
-		console.log('-------------------------')
+		logToFile('Spotify access token refreshed.')
 
 			// Persist the new access token back into keytar if we have a user id and keytar is available.
 			// Do NOT write access tokens into DB.
@@ -75,9 +70,9 @@ const getSpotifyAccessToken = async () => {
 		const status = error?.response?.status || 500
 		console.log(status)
 		console.log('-------------------------')
-		logToFile(`Error refreshing Spotify access token: ${JSON.stringify(error)}`)
+		logToFile(`Error refreshing Spotify access token: ${safeHttpError(error)}`)
 		logToFile('-------------------------')
-		console.error('Error refreshing Spotify access token:', error?.message || error)
+		console.error('Error refreshing Spotify access token:', safeHttpError(error))
 
 		return { status }
 	}

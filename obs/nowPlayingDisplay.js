@@ -1,4 +1,5 @@
 const WebSocket = require('ws')
+const safeHttpError = require('../scripts/safeHttpError')
 
 const createNowPlayingDisplay = (obs, config, wss) => {
 	let connected = true
@@ -9,7 +10,7 @@ const createNowPlayingDisplay = (obs, config, wss) => {
 	let writes = Promise.resolve()
 
 	const notify = (message, error) => {
-		console.error(message, error)
+		console.error(message, error ? safeHttpError(error) : '')
 		wss.clients.forEach((client) => {
 			if (client.readyState === WebSocket.OPEN) client.send(message)
 		})

@@ -12,12 +12,12 @@ function normalizeFile(inputPath, outputPath) {
   const lines = data.split(/\r?\n/).filter(Boolean)
   const map = new Map()
 
-  for (const line of lines) {
+  for (const [index, line] of lines.entries()) {
     try {
       const obj = JSON.parse(line)
       if (obj && obj._id) map.set(obj._id, obj)
     } catch (e) {
-      console.error('Skipping invalid JSON line:', line)
+      console.error('Skipping invalid JSON line:', index + 1)
     }
   }
 

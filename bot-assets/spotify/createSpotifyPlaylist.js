@@ -2,6 +2,7 @@ const axios = require('axios')
 const db = require('../../database/database')
 const { getCurrentDate } = require('../spotify/helpers/spotifyPlaylistHelpers')
 const logToFile = require('../../scripts/logger')
+const safeHttpError = require('../../scripts/safeHttpError')
 
 const createSpotifyPlaylist = async () => {
 	try {
@@ -37,7 +38,6 @@ const createSpotifyPlaylist = async () => {
 
 		logToFile('Creating new Spotify playlist...')
 		logToFile('-------------------------')
-		logToFile(`Access token: ${accessToken}`)
 		logToFile(`Playlist name: ${playlistName}`)
 
 
@@ -78,9 +78,9 @@ const createSpotifyPlaylist = async () => {
 				message: 'New Spotify playlist created successfully.',
 			}
 		} catch (error) {			
-			logToFile(`SPOTIFY AXIOS CALL: ${JSON.stringify(error)}`)
+			logToFile(`Spotify playlist creation failed: ${safeHttpError(error)}`)
 			logToFile('-------------------------')
-			console.error('Error creating new playlist:', error.response.data)
+			console.error('Error creating new playlist:', safeHttpError(error))
 			console.log('Spotify Playlist error - playlist creation failed')
 			return {
 				success: false,
@@ -90,9 +90,9 @@ const createSpotifyPlaylist = async () => {
 		}
 	} catch (error) {
 		logToFile('No user found for Spotify playlist creation')
-		logToFile(`SPOTIFY USER LOOKUP FAILED: ${JSON.stringify(error)}`)	
+		logToFile(`Spotify playlist setup failed: ${safeHttpError(error)}`)
 		logToFile('-------------------------')
-		console.error('Error creating new playlist:', error)
+		console.error('Error creating new playlist:', safeHttpError(error))
 		console.log('Spotify Playlist error - no user found')
 		return null
 	}

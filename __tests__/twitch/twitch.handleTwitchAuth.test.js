@@ -20,6 +20,7 @@ describe('handleTwitchAuth (happy path)', () => {
   })
 
   it('fires initTwitchAuthToken after will-navigate with code and sends IPC on close', async () => {
+    const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {})
     // Mock the Twitch token module before requiring the handler so the destructured import is mocked.
     const initMock = jest.fn()
     jest.doMock('../../auth/twitch/createTwitchAccessToken', () => ({
@@ -99,6 +100,7 @@ describe('handleTwitchAuth (happy path)', () => {
     })
     expect(initMock).toHaveBeenCalledTimes(1)
     expect(initMock).toHaveBeenCalledWith(CODE, wss, mainWindow)
+    expect(JSON.stringify(logSpy.mock.calls)).not.toContain(CODE)
 
     // No error broadcast should have occurred in the happy path
     expect(wsClient.send).not.toHaveBeenCalled()

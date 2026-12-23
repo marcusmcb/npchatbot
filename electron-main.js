@@ -19,6 +19,7 @@ const initializeBot = require('./index')
 const { handleStartBotScript } = require('./bot-scripts/handleStartBotScript')
 const { handleStopBotScript } = require('./bot-scripts/handleStopBotScript')
 const logToFile = require('./scripts/logger')
+const safeHttpError = require('./scripts/safeHttpError')
 
 // auth handlers and user data methods
 const { handleTwitchAuth } = require('./auth/twitch/handleTwitchAuth')
@@ -405,7 +406,7 @@ ipcMain.on('start-bot-script', async (event, arg) => {
 							message: 'npChatbot is connected to your Twitch channel.',
 						})
 					} catch (error) {
-						console.error('Failed to start bot:', error)
+						console.error('Failed to start bot:', safeHttpError(error))
 						event.reply('start-bot-response', {
 							success: false,
 							error: 'Failed to start the bot. Check the OBS connection and try again.',

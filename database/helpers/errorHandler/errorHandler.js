@@ -10,12 +10,8 @@ const {
 } = require('../../../bot-assets/constants/constants')
 
 const errorHandler = (error) => {
-	console.log("Error Handler: ", error)
 	let errorResponse
 	const errorMessage = error.toString()
-	console.log("----------------------------------")	
-	console.log("Root Error Message: ", errorMessage)
-	console.log("----------------------------------")
 	switch (true) {
 		case errorMessage.includes('authentication is required'):
 			errorResponse = OBS_AUTH_ERROR
@@ -42,6 +38,7 @@ const errorHandler = (error) => {
 			errorResponse = OBS_DEFAULT_ERROR
 			break
 	}
+	console.log('Error classified:', errorResponse)
 	return errorResponse
 }
 

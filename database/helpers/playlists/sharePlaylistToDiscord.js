@@ -1,4 +1,5 @@
 const axios = require('axios')
+const safeHttpError = require('../../../scripts/safeHttpError')
 
 const sharePlaylistToDiscord = async (
 	spotifyURL,
@@ -39,14 +40,13 @@ const sharePlaylistToDiscord = async (
 			return true
 		}
 
-		console.error('Webhook post failed:', resp.status, resp.data)
+		console.error('Webhook post failed:', safeHttpError({ response: resp }))
 		reply({ success: false })
 		return false
 	} catch (err) {
 		console.error(
 			'Error posting via webhook:',
-			err.response?.status,
-			err.response?.data || err.message
+			safeHttpError(err)
 		)
 		reply({ success: false })
 		return false

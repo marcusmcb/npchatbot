@@ -2,6 +2,7 @@ const db = require('../../database/database')
 const getUserData = require('../../database/helpers/userData/getUserData')
 const axios = require('axios')
 const { checkSpotifyAccessToken } = require('./checkSpotifyAccessToken')
+const safeHttpError = require('../../scripts/safeHttpError')
 
 const setSpotifyUserId = async () => {
 	try {
@@ -18,8 +19,6 @@ const setSpotifyUserId = async () => {
 				},
 			})
 
-			console.log('Spotify User Data:', response.data)
-
 			await new Promise((resolve, reject) => {
 				db.users.update(
 					{},
@@ -34,11 +33,11 @@ const setSpotifyUserId = async () => {
 			console.log('Spotify User ID updated successfully')
 		} catch (error) {
 			// add error message to response and return it
-			console.error('Error getting Spotify user data:', error)
+			console.error('Error getting Spotify user data:', safeHttpError(error))
 		}
 	} catch (error) {
 		// add error message to response and return it
-		console.error('Error updating credentials with Spotify User ID:', error)
+		console.error('Error updating credentials with Spotify User ID:', safeHttpError(error))
 	}
 }
 

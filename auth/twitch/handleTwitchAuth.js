@@ -31,7 +31,6 @@ const handleTwitchAuth = async (event, arg, mainWindow, wss) => {
 	const maybeHandleCallback = (navEvent, url) => {
 		try {
 			if (!url) return
-			console.log('URL:', url)
 			const urlObj = new URL(url)
 			const code = urlObj.searchParams.get('code')
 			const error = urlObj.searchParams.get('error')
@@ -39,7 +38,6 @@ const handleTwitchAuth = async (event, arg, mainWindow, wss) => {
 				if (navEvent && typeof navEvent.preventDefault === 'function') {
 					navEvent.preventDefault()
 				}
-				console.log('CODE: ', code)
 				authCode = code
 				authWindow.close()
 				return
@@ -48,7 +46,7 @@ const handleTwitchAuth = async (event, arg, mainWindow, wss) => {
 				if (navEvent && typeof navEvent.preventDefault === 'function') {
 					navEvent.preventDefault()
 				}
-				console.log('ERROR: ', error)
+				console.log('Twitch authorization was rejected.')
 				authError = true
 				authWindow.close()
 			}
@@ -70,7 +68,6 @@ const handleTwitchAuth = async (event, arg, mainWindow, wss) => {
 
 	authWindow.on('closed', () => {
 		mainWindow.webContents.send('auth-code', { auth_code_on_close: authCode })
-		console.log('AUTHCODE ON CLOSE: ', authCode)
 		if (authError) {
 			console.log('NO AUTH CODE RETURNED: ', authError)
 			wss.clients.forEach((client) => {
@@ -80,7 +77,6 @@ const handleTwitchAuth = async (event, arg, mainWindow, wss) => {
 			})
 			authWindow = null
 		} else if (authCode !== undefined) {
-			console.log('AUTH CODE: ', authCode)
 			initTwitchAuthToken(authCode, wss, mainWindow)
 			authWindow = null
 		}

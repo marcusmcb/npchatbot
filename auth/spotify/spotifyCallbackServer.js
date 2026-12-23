@@ -28,10 +28,10 @@ const startSpotifyCallbackServer = ({ port = 5001, wss, getMainWindow }) => {
 				const error = urlObj.searchParams.get('error')
 				const state = urlObj.searchParams.get('state')
 
-				console.log('Received Spotify auth callback:', { code, error, state })
+				console.log('Received Spotify auth callback.')
 
 				if (error) {
-					console.error('Spotify Auth Error:', error)
+					console.error('Spotify authorization was rejected.')
 					res.writeHead(400, { 'Content-Type': 'text/plain' })
 					res.end('Authorization failed. Please try again.')
 					return
@@ -43,8 +43,6 @@ const startSpotifyCallbackServer = ({ port = 5001, wss, getMainWindow }) => {
 					res.end('No authorization code received.')
 					return
 				}
-
-				console.log('Received authorization code:', code)
 
 				if (code) {
 					await initSpotifyAuthToken(

@@ -25,7 +25,7 @@ const handleSpotifyAuth = async (
 	const state = generateRandomState()
 	const spotifyAuthUrl = `https://accounts.spotify.com/authorize?response_type=code&client_id=${spotifyClientId}&scope=${scope}&state=${state}&redirect_uri=${spotifyRedirectUri}`
 
-	console.log('SPOTIFY AUTH URL:', spotifyAuthUrl)
+	console.log('Starting Spotify authorization.')
 	console.log('--------------------------------------')
 
 	spotifyAuthWindow = new BrowserWindow({

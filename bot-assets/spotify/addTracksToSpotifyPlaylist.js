@@ -3,6 +3,7 @@ const {
 	checkSpotifyAccessToken,
 } = require('../../auth/spotify/checkSpotifyAccessToken')
 const WebSocket = require('ws')
+const safeHttpError = require('../../scripts/safeHttpError')
 
 const addTracksToSpotifyPlaylist = async (playlistId, trackUris, wss) => {
 	console.log("Track Uri's: ", trackUris.length)
@@ -36,7 +37,7 @@ const addTracksToSpotifyPlaylist = async (playlistId, trackUris, wss) => {
 		} catch (error) {
 			console.error(
 				`Error adding batch to playlist:`,
-				error.response?.data || error.message
+				safeHttpError(error)
 			)
 			wss.clients.forEach((client) => {
 				if (client.readyState === WebSocket.OPEN) {

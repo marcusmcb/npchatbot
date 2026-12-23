@@ -88,6 +88,7 @@ describe('Spotify Callback Server', () => {
   })
 
   it('happy path: exchanges code, schedules user id set, and closes auth window', async () => {
+    const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {})
     // Use fake timers before the request so the scheduled setTimeout is tracked
     jest.useFakeTimers()
 
@@ -98,6 +99,7 @@ describe('Spotify Callback Server', () => {
     // Token exchange called
     expect(initSpotifyAuthTokenMock).toHaveBeenCalledTimes(1)
     expect(initSpotifyAuthTokenMock).toHaveBeenCalledWith('goodcode', wss, mainWindow)
+    expect(JSON.stringify(logSpy.mock.calls)).not.toContain('goodcode')
 
     // Renderer gets close instruction
     expect(mainWindow.webContents.send).toHaveBeenCalledWith('close-spotify-auth-window')
